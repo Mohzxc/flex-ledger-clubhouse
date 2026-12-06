@@ -37,6 +37,19 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
 }
 
+/** The instant a gym-local day starts, as an ISO timestamp (follows daylight saving). */
+export function gymDayStart(date: string): string {
+  const utcMidnight = toUtc(date);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: GYM_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(utcMidnight));
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return new Date(utcMidnight - (part("hour") * 60 + part("minute")) * 60_000).toISOString();
+}
+
 /** Days left on a subscription; a frozen one reports its stored days. */
 export function daysRemaining(sub: SubscriptionState, today: string): number {
   if (sub.frozenAt !== null) return sub.frozenDaysRemaining ?? 0;

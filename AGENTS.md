@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Membership rules (status, expiration, freeze, access decision) live in `src/lib/membership.ts` for display and in database functions (`check_in`, `record_payment`, `freeze_member`, `unfreeze_member`, `void_payment`) for enforcement; change both together. Why: the screen must never promise what the database refuses.
+- Member status is always derived from dates, never stored. Why: a stored status goes stale when a day passes.
+- Writes to subscriptions, payments and entry logs go only through those database functions; the tables have no direct write grants. Why: payment, expiry change and audit entry must succeed or fail together.
+- `audit_logs` is append-only (trigger blocks update/delete); rows come from table triggers, plus `src/lib/staff.server.ts` for account actions. Why: SRS requires an immutable audit trail.
+- Roles live in `user_roles`; use `is_staff()` / `is_admin()` in policies (they also require an active profile). Admin pages sit under `src/routes/_authenticated/_admin/`.
+- Sign-in is username-based: `src/lib/usernames.ts` maps a username to an internal address. Public sign-up is off; accounts are created by an Administrator through `src/lib/staff.functions.ts`.
+- All "today" maths use the gym's time zone (`Africa/Cairo`): `gymToday()` in code, `public.gym_today()` in SQL.
+- Read queries are `queryOptions` in `src/lib/queries.ts`, called from the browser client under row-level security.

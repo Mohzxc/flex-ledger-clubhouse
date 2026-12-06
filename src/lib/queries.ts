@@ -3,7 +3,7 @@ import { notFound } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Json, Tables } from "@/integrations/supabase/types";
-import type { DenialReason, SubscriptionState } from "./membership";
+import { addDays, gymDayStart, type DenialReason, type SubscriptionState } from "./membership";
 
 export interface MemberRow {
   id: string;
@@ -194,8 +194,8 @@ export const paymentsInRangeQuery = (from: string, to: string) =>
       const { data, error } = await supabase
         .from("payments")
         .select(PAYMENT_SELECT)
-        .gte("created_at", `${from}T00:00:00+02:00`)
-        .lte("created_at", `${to}T23:59:59.999+02:00`)
+        .gte("created_at", gymDayStart(from))
+        .lt("created_at", gymDayStart(addDays(to, 1)))
         .order("created_at", { ascending: false })
         .limit(1000);
       if (error) throw error;
@@ -393,8 +393,8 @@ export const auditQuery = (f: AuditFilters) =>
         .limit(300);
       if (f.action) query = query.eq("action", f.action);
       if (f.actor) query = query.eq("actor_id", f.actor);
-      if (f.from) query = query.gte("created_at", `${f.from}T00:00:00+02:00`);
-      if (f.to) query = query.lte("created_at", `${f.to}T23:59:59.999+02:00`);
+      if (f.from) query = query.gte("created_at", gymDayStart(f.from));
+      if (f.to) query = query.lt("created_at", gymDayStart(addDays(f.to, 1)));
       const { data, error } = await query;
       if (error) throw error;
       return data.map((r) => ({

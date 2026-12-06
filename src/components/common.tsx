@@ -104,3 +104,24 @@ export function RouteNotFound() {
     </div>
   );
 }
+
+export function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
+  return (
+    <select
+      className={cn(
+        "h-9 w-full rounded-md border border-input bg-card px-3 text-sm focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Reads the message from a failed action. */
+export function errorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  if (e !== null && typeof e === "object" && "message" in e && typeof e.message === "string") {
+    return e.message;
+  }
+  return "Something went wrong";
+}
