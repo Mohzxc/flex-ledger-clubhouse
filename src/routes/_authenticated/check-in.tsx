@@ -76,15 +76,15 @@ function CheckInPage() {
       void queryClient.invalidateQueries({ queryKey: dashboardStatsQuery.queryKey });
     },
     onError: (e) => toast.error(e.message),
-    onSettled: () => {
-      setCode("");
-      input.current?.focus();
-    },
   });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (code.trim()) scan.mutate(code);
+    const value = code.trim();
+    // Clear at once so the next card can be scanned while this one is still being checked.
+    setCode("");
+    input.current?.focus();
+    if (value) scan.mutate(value);
   };
 
   return (
@@ -102,7 +102,7 @@ function CheckInPage() {
           value={code}
           onChange={(e) => setCode(e.target.value)}
         />
-        <Button type="submit" className="h-16 px-8 text-lg" disabled={scan.isPending}>
+        <Button type="submit" className="h-16 px-8 text-lg">
           Check
         </Button>
       </form>
