@@ -1,12 +1,7 @@
 # Roadmap
 
-- [ ] Data structure, access rules, starter plans
-- [ ] Sign-in, first-Administrator setup, role dashboards
-- [ ] Members: register, search, profile
-- [ ] Payments, expiration, receipt
-- [ ] Check-in screen
-- [ ] Freeze / unfreeze
-- [ ] Audit trail + admin audit screen
-- [ ] Reports, charts, CSV export
-- [ ] Staff accounts, plans, void payment, archive member, backup
-- [ ] Rule tests + walk-through as Staff and Administrator
+All tasks from the approved Gym Management System plan are built and checked.
+
+Open, waiting on the user:
+- [ ] Confirm currency (EGP) and real plan prices (placeholders: 500 / 1300 / 2400 / 4200)
+- [ ] Optional: revised SRS document with the missing sections
